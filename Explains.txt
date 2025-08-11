@@ -1,0 +1,122 @@
+console.log(req.body); // mostra i dati frontend nel terminale
+res.send(req.body);  // mostra i dati frontend nel web server
+
+    
+app.use(express.json()); // apre i dati in json che il frontend manda
+
+/* Il comando app.use() serve per dire a Express: "Ehi, per tutte le richieste che arrivano al server, 
+prima di farle arrivare alle rotte specifiche (come /api/products), falle passare prima attraverso questo strumento".*/ 
+
+
+// codice:
+const express = require('express');
+const mongoose = require('mongoose');
+const Product = require('./modelli/product_model.js');
+
+const PORT = 3000;
+const app = express();
+
+// MIDDLEWARE Config
+app.use(express.json()); // apre i dati in json che il frontend manda
+app.use(express.urlencoded({extended: false})); // serve anche per aggiungere dati in formato  FORM URL 
+
+
+//routes
+app.use("/api/products", productRoute);
+
+
+app.get("/", (req, res) => {
+    res.send("CIAOO");
+});
+
+
+
+// C-R-U-D
+// Inizializza API (Creata)
+app.get('/api/products', async (req, res) => {
+    // questa e l'API
+    try{
+        const products = await Product.find({});
+        res.status(200).json(products);
+    }catch(error){
+        res.status(500).json({message:error.message});
+    }
+});
+
+// R - Legge API (qua leggiamo l'id prodotto)
+app.get('/api/products/:id', async (req, res) => {
+    try{
+        const {id} = req.params;
+        const product = await Product.findById(id);
+        res.status(200).json(product);
+    }catch{
+        res.status(500).json({massege: error.message});
+    }
+});
+
+
+// C - Crea prodotto nell' API
+// Scrive nel database il prodotto (3 dati)
+app.post('/api/products', async (req, res) => {
+    try{
+        const product = await Product.create(req.body);
+        res.status(201).json(product);
+    } catch(error){
+        res.status(500).json({message: error.message});
+        console.log("Errore");
+    }
+});
+
+// U - Aggiorna prodotto dall' API
+app.put('/api/products/:id', async (req, res) => {
+    try{
+        const {id} = req.params;
+        const product = await Product.findByIdAndUpdate(id, req.body);
+
+        if(!product){
+            return res.status(404).json({message: "Prodotto non trovato"});
+        }
+
+        const updateProduct = await Product.findById(id);
+        res.status(200).json(updateProduct);
+
+    }catch (error){
+        res.status(500).json({message: error.message});
+    }
+});
+
+// D - Elimina prodotto dall' API
+app.delete('/api/products/:id', async (req, res) => {
+    try{
+        const {id} = req.params;
+        const product = await Product.findByIdAndDelete(id);
+        
+        if(!product){
+            return res.status(404).json({message: "Prodotto non trovato"});
+        }
+        res.status(200).json({message: "Prodotto eliminato con successo"});
+    }catch (error){
+        res.status(500).json({message: error.message});
+    }
+});
+
+
+mongoose.connect(process.env.MONGO_URL)
+.then(() => {
+    console.log("Connected to DB");
+    app.listen(PORT, ()=>{
+        console.log("Server running on port 3000");
+    });
+})
+.catch(() =>{
+    console.log("Connessione fallita");
+})
+
+
+/* I Routes servono a indicare al server dove si trovano le funzioni (CRUD) per poter agire.
+Mentre i controller servono a non inzoppare piu roba piuttosto che metterla nell index, la mettiamo
+in un file a parte che fa non altro che le operazioni su una specifica cosa, in questo caso nel prodotto.
+Quindi i routes indicano al server dove si trovano le funzioni, nel controller "product_model.js"
+chiamando anche nei moduli le funzioni di questo file. L index quindi non fa altro che inizializzare
+il server e chiamare il database.
+*/
