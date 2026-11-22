@@ -54,8 +54,6 @@ cp .env.example .env
 MONGO_URL=mongodb+srv://UTENTE:PASSWORD@CLUSTER.mongodb.net/NOME_DB
 ```
 
-> ⚠️ Il file `.env` contiene la password del database: è escluso da Git tramite `.gitignore` e **non va mai pubblicato**.
-
 ### Avvio
 
 ```bash
