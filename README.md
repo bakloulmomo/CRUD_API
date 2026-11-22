@@ -169,12 +169,3 @@ CRUD_API/
 - **Controller** contengono la logica delle operazioni, così `index.js` resta pulito.
 - **Modello** definisce la struttura dei dati salvati in MongoDB.
 
----
-
-## Possibili miglioramenti
-
-- [ ] Restituire `404` quando il prodotto richiesto con `GET /:id` non esiste
-- [ ] Validare l'ID (`ObjectId`) prima della query
-- [ ] Porta configurabile tramite `PORT` nel file `.env`
-- [ ] Paginazione e filtri sull'elenco prodotti
-- [ ] Autenticazione per le operazioni di scrittura
